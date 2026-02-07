@@ -4,6 +4,7 @@ const strengthLabel = document.getElementById("strength-label");
 const tipsList = document.getElementById("tips");
 const toggleVisibility = document.getElementById("toggle-visibility");
 const themeToggle = document.getElementById("theme-toggle");
+const crackTime = document.getElementById("crack-time");
 const body = document.body;
 
 const commonPasswords = [
@@ -17,16 +18,31 @@ const commonPasswords = [
   "letmein",
 ];
 
+function estimateCrackTime(entropyBits) {
+  // Rough mapping based on offline attacks with billions of guesses/sec
+  if (entropyBits <= 20) return "almost instantly";
+  if (entropyBits <= 30) return "a few seconds";
+  if (entropyBits <= 40) return "minutes to an hour";
+  if (entropyBits <= 50) return "several hours";
+  if (entropyBits <= 60) return "days";
+  if (entropyBits <= 70) return "months";
+  if (entropyBits <= 80) return "many years";
+  if (entropyBits <= 100) return "thousands of years";
+  return "millions of years (very strong)";
+}
+
 function analyzePassword(pwd) {
   if (!pwd) {
     return {
       score: 0,
       label: "Start typing…",
+      level: 0,
       suggestions: [
         "Use at least 12 characters.",
         "Add upper and lower case letters.",
         "Include numbers and special symbols.",
       ],
+      crackTimeText: "Estimated crack time: —",
     };
   }
 
@@ -41,6 +57,7 @@ function analyzePassword(pwd) {
 
   const uniqueChars = new Set(pwd).size;
 
+  // scoring
   if (length >= 8) score += 1;
   if (length >= 12) score += 1;
   if (hasLower && hasUpper) score += 1;
@@ -62,6 +79,7 @@ function analyzePassword(pwd) {
   if (!hasNumber) suggestions.push("Add some numbers (0–9).");
   if (!hasSymbol) suggestions.push("Add special characters like !, @, #, %.");
 
+  // strength label + level
   let label;
   let level; // 0–4
 
@@ -82,7 +100,23 @@ function analyzePassword(pwd) {
     level = 4;
   }
 
-  return { score, label, level, suggestions };
+  // --- entropy & crack time estimate ---
+  let poolSize = 0;
+  if (hasLower) poolSize += 26;
+  if (hasUpper) poolSize += 26;
+  if (hasNumber) poolSize += 10;
+  if (hasSymbol) poolSize += 33; // rough average of common symbols
+
+  let entropyBits = 0;
+  if (poolSize > 0) {
+    // entropy ≈ length * log2(poolSize)
+    entropyBits = length * (Math.log(poolSize) / Math.log(2));
+  }
+
+  const crackTimeText =
+    "Estimated crack time: " + estimateCrackTime(entropyBits);
+
+  return { score, label, level, suggestions, crackTimeText };
 }
 
 function updateUI() {
@@ -102,6 +136,7 @@ function updateUI() {
   meterFill.style.background = colors[result.level];
 
   strengthLabel.textContent = result.label;
+  crackTime.textContent = result.crackTimeText;
 
   tipsList.innerHTML = "";
   result.suggestions.forEach((t) => {

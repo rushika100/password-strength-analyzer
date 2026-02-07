@@ -169,3 +169,8 @@ body.light .tips {
   font-size: 0.8rem;
   opacity: 0.8;
 }
+.crack-time {
+  font-size: 0.8rem;
+  margin-top: 0.15rem;
+  opacity: 0.85;
+}
