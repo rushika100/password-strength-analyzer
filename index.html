@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Password Strength Analyzer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="light">
+  <header class="top-bar">
+    <h1>Password Strength Analyzer</h1>
+    <button id="theme-toggle" class="btn-secondary">🌙 Dark mode</button>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <label for="password-input" class="label">Enter password</label>
+
+      <div class="password-row">
+        <input
+          type="password"
+          id="password-input"
+          placeholder="Type your password here..."
+        />
+        <button id="toggle-visibility" class="btn-secondary">Show</button>
+      </div>
+
+      <div class="meter-wrapper">
+        <div id="strength-meter" class="meter">
+          <div class="meter-fill"></div>
+        </div>
+        <span id="strength-label" class="strength-label">Start typing…</span>
+      </div>
+
+      <ul id="tips" class="tips">
+        <li>Use at least 12 characters</li>
+        <li>Mix uppercase, lowercase, numbers, and symbols</li>
+        <li>Avoid common words, names, or patterns</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Built by rushika 💻</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
